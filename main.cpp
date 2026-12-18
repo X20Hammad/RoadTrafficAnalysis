@@ -1,10 +1,14 @@
 #include <iostream>
 #include <string>
 #include <limits>
+#include <cstdlib>
 #include "Graph.h"
 #include "Queue.h"
 #include "Stack.h"
 #include "MinHeap.h"
+#include "FileManager.h"
+#include "SampleCity.h"
+#include <ctime>
 using namespace std;
 
 int readInt(string message, int low, int high) {
@@ -14,6 +18,9 @@ int readInt(string message, int low, int high) {
         if (cin >> value && value >= low && value <= high) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             return value;
+        }
+        if (cin.eof()) {
+            exit(0);
         }
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -28,6 +35,9 @@ double readDouble(string message) {
         if (cin >> value && value > 0) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             return value;
+        }
+        if (cin.eof()) {
+            exit(0);
         }
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -67,27 +77,12 @@ void testDataStructures() {
     cout << endl;
 }
 
-void loadSampleCity(Graph &g) {
-    string names[8] = {"Faisal Chowk", "Blue Area", "Zero Point", "Kashmir Highway", "Saddar", "Faizabad", "Aabpara", "Islamabad Expressway"};
-    for (int i = 0; i < 8; i++) {
-        g.addIntersection(names[i]);
-    }
-    g.addRoad(0, 1, 3.5, 2);
-    g.addRoad(1, 2, 2.0, 4);
-    g.addRoad(2, 3, 4.2, 3);
-    g.addRoad(3, 5, 5.0, 5);
-    g.addRoad(1, 6, 1.5, 1);
-    g.addRoad(6, 4, 3.0, 2);
-    g.addRoad(4, 5, 6.5, 3);
-    g.addRoad(5, 7, 7.0, 4);
-    g.addRoad(0, 4, 8.0, 1);
-}
-
 int main() {
+    srand(time(0));
     Graph g;
     int choice;
     do {
-        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM (Module 1 test) =====" << endl;
+        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM (Modules 1-2 test) =====" << endl;
         cout << "1. Add intersection" << endl;
         cout << "2. Add road" << endl;
         cout << "3. Remove intersection" << endl;
@@ -95,8 +90,13 @@ int main() {
         cout << "5. Display map" << endl;
         cout << "6. Load sample city" << endl;
         cout << "7. Test queue, stack and heap" << endl;
+        cout << "8. Update road traffic level" << endl;
+        cout << "9. Randomize traffic" << endl;
+        cout << "10. Set time of day mode" << endl;
+        cout << "11. Save map to file" << endl;
+        cout << "12. Load map from file" << endl;
         cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 7);
+        choice = readInt("Enter choice: ", 0, 12);
 
         if (choice == 1) {
             string name;
@@ -148,6 +148,43 @@ int main() {
         }
         else if (choice == 7) {
             testDataStructures();
+        }
+        else if (choice == 8) {
+            int a = readInt("Enter first intersection ID: ", 0, MAX_NODES - 1);
+            int b = readInt("Enter second intersection ID: ", 0, MAX_NODES - 1);
+            int t = readInt("Enter new traffic level (1-5): ", 1, 5);
+            if (g.setTraffic(a, b, t)) {
+                cout << "Traffic updated." << endl;
+            }
+        }
+        else if (choice == 9) {
+            g.randomizeTraffic();
+            cout << "Traffic randomized on all roads." << endl;
+        }
+        else if (choice == 10) {
+            cout << "1. Night  2. Normal  3. Morning Rush  4. Evening Rush" << endl;
+            int m = readInt("Select mode: ", 1, 4);
+            g.setTimeMode(m);
+            cout << "Mode set to " << g.getModeName() << endl;
+        }
+        else if (choice == 11) {
+            string filename;
+            cout << "Enter file name (e.g. map.txt): ";
+            getline(cin, filename);
+            if (filename == "") {
+                cout << "File name cannot be empty." << endl;
+            }
+            else if (FileManager::save(g, filename)) {
+                cout << "Map saved." << endl;
+            }
+        }
+        else if (choice == 12) {
+            string filename;
+            cout << "Enter file name to load: ";
+            getline(cin, filename);
+            if (FileManager::load(g, filename)) {
+                cout << "Map loaded." << endl;
+            }
         }
     } while (choice != 0);
 

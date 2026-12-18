@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <cstdlib>
 #include "Intersection.h"
 using namespace std;
 
@@ -12,19 +13,28 @@ class Graph {
 private:
     Intersection* nodes[MAX_NODES];
     int nodeCount;
+    int timeMode;
 
 public:
     Graph() {
         this->nodeCount = 0;
+        this->timeMode = 2;
         for (int i = 0; i < MAX_NODES; i++) {
             this->nodes[i] = NULL;
         }
     }
 
     ~Graph() {
+        this->clear();
+    }
+
+    void clear() {
         for (int i = 0; i < this->nodeCount; i++) {
             delete this->nodes[i];
+            this->nodes[i] = NULL;
         }
+        this->nodeCount = 0;
+        this->timeMode = 2;
     }
 
     int getNodeCount() {
@@ -87,6 +97,20 @@ public:
         return id;
     }
 
+    bool loadNode(string name, bool active) {
+        if (this->nodeCount == MAX_NODES) {
+            return false;
+        }
+        if (active && (name == "" || this->findByName(name) != -1)) {
+            return false;
+        }
+        int id = this->nodeCount;
+        this->nodes[id] = new Intersection(id, name);
+        this->nodes[id]->active = active;
+        this->nodeCount++;
+        return true;
+    }
+
     bool removeIntersection(int id) {
         if (!this->isValid(id)) {
             cout << "Invalid intersection ID." << endl;
@@ -128,6 +152,23 @@ public:
         return true;
     }
 
+    bool addRoadRaw(int a, int b, double distance, int traffic, bool open) {
+        if (!this->isValid(a) || !this->isValid(b) || a == b) {
+            return false;
+        }
+        if (distance <= 0 || traffic < 1 || traffic > 5) {
+            return false;
+        }
+        if (this->nodes[a]->roads.findRoad(b) != NULL) {
+            return false;
+        }
+        this->nodes[a]->roads.addRoad(b, distance, traffic);
+        this->nodes[b]->roads.addRoad(a, distance, traffic);
+        this->nodes[a]->roads.findRoad(b)->open = open;
+        this->nodes[b]->roads.findRoad(a)->open = open;
+        return true;
+    }
+
     bool removeRoad(int a, int b) {
         if (!this->isValid(a) || !this->isValid(b)) {
             cout << "One or both intersections do not exist." << endl;
@@ -140,6 +181,88 @@ public:
         this->nodes[a]->roads.removeRoad(b);
         this->nodes[b]->roads.removeRoad(a);
         return true;
+    }
+
+    bool setTraffic(int a, int b, int level) {
+        if (!this->isValid(a) || !this->isValid(b)) {
+            cout << "One or both intersections do not exist." << endl;
+            return false;
+        }
+        if (level < 1 || level > 5) {
+            cout << "Traffic level must be between 1 and 5." << endl;
+            return false;
+        }
+        Road* r1 = this->nodes[a]->roads.findRoad(b);
+        Road* r2 = this->nodes[b]->roads.findRoad(a);
+        if (r1 == NULL || r2 == NULL) {
+            cout << "No road exists between these intersections." << endl;
+            return false;
+        }
+        r1->traffic = level;
+        r2->traffic = level;
+        return true;
+    }
+
+    void randomizeTraffic() {
+        for (int i = 0; i < this->nodeCount; i++) {
+            if (!this->nodes[i]->active) {
+                continue;
+            }
+            Road* current = this->nodes[i]->roads.getHead();
+            while (current != NULL) {
+                if (current->to > i) {
+                    int level = rand() % 5 + 1;
+                    current->traffic = level;
+                    this->nodes[current->to]->roads.findRoad(i)->traffic = level;
+                }
+                current = current->next;
+            }
+        }
+    }
+
+    bool setTimeMode(int mode) {
+        if (mode < 1 || mode > 4) {
+            return false;
+        }
+        this->timeMode = mode;
+        return true;
+    }
+
+    int getTimeMode() {
+        return this->timeMode;
+    }
+
+    string getModeName() {
+        if (this->timeMode == 1) {
+            return "Night";
+        }
+        if (this->timeMode == 2) {
+            return "Normal";
+        }
+        if (this->timeMode == 3) {
+            return "Morning Rush";
+        }
+        return "Evening Rush";
+    }
+
+    double getModeFactor() {
+        if (this->timeMode == 1) {
+            return 0.5;
+        }
+        if (this->timeMode == 2) {
+            return 1.0;
+        }
+        if (this->timeMode == 3) {
+            return 1.5;
+        }
+        return 1.8;
+    }
+
+    double getRoadWeight(Road* road) {
+        if (road == NULL) {
+            return -1;
+        }
+        return road->getWeight(this->getModeFactor());
     }
 
     int getRoadCount() {
@@ -157,7 +280,7 @@ public:
             cout << "The map is empty." << endl;
             return;
         }
-        cout << "Intersections: " << this->getActiveCount() << "  Roads: " << this->getRoadCount() << endl;
+        cout << "Intersections: " << this->getActiveCount() << "  Roads: " << this->getRoadCount() << "  Mode: " << this->getModeName() << endl;
         for (int i = 0; i < this->nodeCount; i++) {
             if (!this->nodes[i]->active) {
                 continue;
@@ -168,7 +291,11 @@ public:
                 cout << " no roads";
             }
             while (current != NULL) {
-                cout << " -> " << this->nodes[current->to]->name << "(" << current->distance << "km, traffic " << current->traffic << ")";
+                cout << " -> " << this->nodes[current->to]->name << "(" << current->distance << "km, traffic " << current->traffic << ", cost " << this->getRoadWeight(current);
+                if (!current->open) {
+                    cout << ", CLOSED";
+                }
+                cout << ")";
                 current = current->next;
             }
             cout << endl;

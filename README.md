@@ -1,0 +1,109 @@
+# Road Traffic Analysis System
+
+Data Structures Lab - Complex Engineering Activity (Project 6)
+Air University, Islamabad
+
+A C++ console application that models a city as a weighted graph. Intersections are nodes and roads are weighted edges (distance and traffic level). Later modules add routing and traffic analysis on top of this model.
+
+## Build and run
+
+    g++ main.cpp -o traffic
+    ./traffic
+
+All code is header-only, so only main.cpp needs to be compiled. Keep all files in one folder.
+
+## Module status
+
+| Module | Description | Status |
+|--------|-------------|--------|
+| 1 | Core graph, linked list, queue, stack, min-heap | Done |
+| 2 | Traffic updates, time-of-day modes, random traffic, file save/load | Done |
+| 3 | Routing: Dijkstra, BFS, DFS | Pending |
+| 4 | Traffic analysis: congestion ranking, bottlenecks, components | Pending |
+| 5 | Road closures, incident log, undo | Pending |
+| 6 | Final menu and integration | Pending |
+| 7 | Testing, report, viva | Pending |
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| Road.h | One road (linked list node): destination, distance, traffic level, open/closed flag |
+| RoadList.h | Custom singly linked list used as each intersection's adjacency list |
+| Intersection.h | One intersection: ID, name, active flag, its road list |
+| Queue.h | Circular array queue of ints (for BFS) |
+| Stack.h | Array stack of ints (for DFS and undo) |
+| MinHeap.h | Min-heap of (node, key) pairs (priority queue for Dijkstra) |
+| Graph.h | The map: add/remove intersections and roads, traffic updates, time modes, display |
+| FileManager.h | Save and load the map to a text file |
+| SampleCity.h | Preloaded sample city (12 intersections, 16 roads) |
+| main.cpp | Test menu (will be replaced by the full menu in Module 6) |
+
+## How the graph works
+
+- The graph uses adjacency lists built from our own linked list (no STL containers).
+- Roads are undirected. Each road is stored twice, once per end, and Graph keeps both copies in sync.
+- Removing an intersection marks it inactive and deletes its roads. IDs never shift. Always check `isValid(id)` before using an ID.
+- Maximum 100 intersections (MAX_NODES).
+
+## Road cost
+
+    cost = distance x (1 + 0.25 x traffic x modeFactor)
+
+Traffic level is 1 (light) to 5 (heavy). The mode factor depends on the time of day:
+
+| Mode | Factor |
+|------|--------|
+| 1 Night | 0.5 |
+| 2 Normal (default) | 1.0 |
+| 3 Morning Rush | 1.5 |
+| 4 Evening Rush | 1.8 |
+
+Routing algorithms must get road cost from `Graph::getRoadWeight(Road*)` so that the current mode is applied, and must skip roads where `open` is false.
+
+## Save file format
+
+Plain text, one value per line unless shown:
+
+    ROADTRAFFIC_V1
+    <number of nodes> <time mode>
+    <1 or 0 for active>          (repeated per node, followed by the name on the next line)
+    <name>
+    <number of roads>
+    <a> <b> <distance> <traffic> <open 1/0>     (one line per road)
+
+Loading checks the whole file first. If the file is missing or corrupted, the current map is left untouched.
+
+## Data structures used
+
+| Structure | Where |
+|-----------|-------|
+| Graph (adjacency list) | Graph.h |
+| Linked list | RoadList.h |
+| Queue | Queue.h, BFS |
+| Stack | Stack.h, DFS and undo |
+| Min-heap | MinHeap.h, Dijkstra |
+
+## Complexity
+
+| Operation | Time |
+|-----------|------|
+| Add intersection | O(V) (duplicate name check) |
+| Add road | O(deg) |
+| Remove road | O(deg) |
+| Remove intersection | O(V + E) |
+| Heap push / pop | O(log n) |
+| Queue / stack operations | O(1) |
+| Randomize traffic | O(V + E) |
+
+## Test menu (current main.cpp)
+
+1 add intersection, 2 add road, 3 remove intersection, 4 remove road, 5 display map, 6 load sample city, 7 test queue/stack/heap, 8 update traffic, 9 randomize traffic, 10 set time mode, 11 save map, 12 load map.
+
+## Team
+
+| Member | Modules |
+|--------|---------|
+| (name) | (modules) |
+| (name) | (modules) |
+| (name) | (modules) |

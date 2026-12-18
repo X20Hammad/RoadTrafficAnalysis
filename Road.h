@@ -25,8 +25,8 @@ public:
         this->next = NULL;
     }
 
-    double getWeight() {
-        return this->distance * (1 + 0.25 * this->traffic);
+    double getWeight(double modeFactor) {
+        return this->distance * (1 + 0.25 * this->traffic * modeFactor);
     }
 };
 
