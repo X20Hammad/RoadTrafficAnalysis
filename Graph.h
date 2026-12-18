@@ -183,6 +183,22 @@ public:
         return true;
     }
 
+    bool setRoadStatus(int a, int b, bool open) {
+        if (!this->isValid(a) || !this->isValid(b)) {
+            cout << "One or both intersections do not exist." << endl;
+            return false;
+        }
+        Road* r1 = this->nodes[a]->roads.findRoad(b);
+        Road* r2 = this->nodes[b]->roads.findRoad(a);
+        if (r1 == NULL || r2 == NULL) {
+            cout << "No road exists between these intersections." << endl;
+            return false;
+        }
+        r1->open = open;
+        r2->open = open;
+        return true;
+    }
+
     bool setTraffic(int a, int b, int level) {
         if (!this->isValid(a) || !this->isValid(b)) {
             cout << "One or both intersections do not exist." << endl;

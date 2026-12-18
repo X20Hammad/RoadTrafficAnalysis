@@ -2,9 +2,9 @@
 
 ## Project overview
 
-This is a beginner-level C++ console project for a Data Structures course. It models a road network as an undirected graph. Intersections are vertices and roads are edges. Each road stores distance, traffic level, and open/closed status.
+This is a beginner-friendly C++ console project for a Data Structures course. It models an undirected road network as a graph. Intersections are vertices and roads are edges. Each road stores its destination, distance, traffic level, and open/closed status.
 
-The project should remain understandable to an Electrical Engineering student in the 3rd semester who has studied basic data structures. Prefer direct loops, simple functions, arrays, pointers, and the project's own data structures. Do not add advanced features just to make the project look more sophisticated.
+The intended level is an Electrical Engineering student in the 3rd semester who has studied data structures and algorithms up to the topics before graphs. Graph algorithms such as BFS, DFS, and Dijkstra are included in this project, but future contributors must explain unfamiliar graph concepts from scratch. Keep code direct and avoid advanced techniques that are not needed for the requirements.
 
 ## Build and run
 
@@ -24,21 +24,22 @@ Load the sample city with menu option 6.
 - `Road.h`: one road record; stores destination ID, distance, traffic level, open/closed status, and next pointer.
 - `RoadList.h`: custom singly linked list of roads.
 - `Intersection.h`: one intersection and its adjacency list.
-- `Graph.h`: graph operations, intersection and road management, traffic updates, time modes, and map display.
-- `Queue.h`: custom array-based circular queue, used by BFS.
-- `Stack.h`: custom array-based stack, used by DFS.
+- `Graph.h`: graph operations, intersection and road management, traffic updates, time modes, road status changes, and map display.
+- `Queue.h`: custom array-based circular queue, used by BFS and connected-components analysis.
+- `Stack.h`: custom array-based stack, used by DFS and incident undo history.
 - `MinHeap.h`: custom min-heap, used by Dijkstra.
-- `FileManager.h`: saves and loads maps in a text file.
+- `FileManager.h`: saves and loads maps in a text file, including whether each road is open or closed.
 - `SampleCity.h`: creates a sample Islamabad/Rawalpindi road network.
 - `Routing.h`: Dijkstra, BFS, DFS, route reconstruction, and route display.
 - `Analysis.h`: congestion ranking, most-connected intersection, connected components, and network statistics.
+- `IncidentManager.h`: incident records, road closure/reopening, incident log, and undo of the latest incident actions.
 
-All source files are kept in the project root. There should be only one Markdown documentation file: this `AGENTS.md`.
+All source files are kept in the project root. Keep `AGENTS.md` as the only Markdown documentation file; update it after every module.
 
 ## Data model and important rules
 
 - The graph is undirected. Each road is stored twice: once in each endpoint's adjacency list.
-- When changing a road's traffic or open/closed status, keep both copies synchronized.
+- When changing a road's traffic or open/closed status, keep both copies synchronized using the Graph class functions.
 - Intersection IDs are assigned in insertion order and do not shift after removal. Removed intersections are marked inactive.
 - Check `graph.isValid(id)` before using an intersection ID.
 - `MAX_NODES` is 100.
@@ -46,6 +47,8 @@ All source files are kept in the project root. There should be only one Markdown
 - Closed roads must not be used for routing or connectivity analysis.
 - Road cost is `distance * (1 + 0.25 * traffic * modeFactor)`. This is a project-defined score, not a real travel-time estimate.
 - The graph uses a custom adjacency list. Do not replace it with STL containers.
+- Incident history holds up to 200 actions in memory. The incident log and undo history are not saved to disk. The road's open/closed status is saved with the map.
+- Undo is LIFO: it reverses the most recent incident action first. Topology changes (adding/removing intersections or roads, or loading a map) clear the undo history to prevent stale actions from changing unrelated roads.
 
 ## Current menu
 
@@ -67,58 +70,61 @@ All source files are kept in the project root. There should be only one Markdown
 | 14 | BFS route (fewest roads) |
 | 15 | DFS reachable intersections |
 | 16 | Top-K congested roads |
-| 17 | Most-connected intersection (highest open-road count) |
+| 17 | Most-connected intersection |
 | 18 | Connected components |
 | 19 | Network statistics |
+| 20 | Report an incident and close a road |
+| 21 | Reopen a road |
+| 22 | Undo the latest incident action |
+| 23 | View incident log |
 | 0 | Exit |
 
 ## Module roadmap and status
 
 ### Module 1 - Core graph and data structures (complete)
 
-Create the graph using an array of intersection pointers and a custom linked-list adjacency list. Implement adding/removing intersections and roads, plus the custom queue, stack, and min-heap.
+Created the graph using an array of intersection pointers and a custom linked-list adjacency list. Added intersection and road insertion/removal, plus custom queue, stack, and min-heap structures.
 
 ### Module 2 - Traffic and persistence (complete)
 
-Add traffic-level updates, random traffic changes, time-of-day modes, map saving/loading, and a sample city.
+Added traffic-level updates, random traffic changes, time-of-day modes, map saving/loading, and the sample city.
 
 ### Module 3 - Routing (complete)
 
-Add Dijkstra for minimum total weighted road cost, BFS for a route with the fewest roads, and DFS for reachability. These are standard graph algorithms and are retained because routing is a central feature of the project. Their concepts should be explained simply during learning and viva preparation.
+Added Dijkstra for minimum total weighted road cost, BFS for a route with the fewest roads, and DFS for reachability. These are standard graph algorithms and should be explained from scratch when teaching or preparing the viva.
 
-### Module 4 - Traffic analysis (complete, simplified in Module 4.1)
+### Module 4 - Traffic analysis (complete)
 
-Add Top-K congestion ranking, most-connected intersection, connected components, and network statistics. Top-K uses a simple selection sort. Connected components uses BFS and the custom queue. The advanced bridge-detection feature was removed because its low-link DFS technique is beyond the intended course level at this stage.
+Added Top-K congestion ranking using selection sort, most-connected intersection, connected components using BFS, and network statistics. Advanced bridge detection was removed to keep the project at the intended course level.
 
-### Module 4.1 - Cleanup and handoff (current)
+### Module 4.1 - Cleanup and handoff (complete)
 
-Remove unnecessary comments and duplicate Markdown files, keep this handoff guide, simplify the analysis feature set, and make the project easier for a new contributor to understand.
+Removed unnecessary comments and duplicate Markdown documentation, simplified the analysis feature set, and created this handoff guide.
 
-### Module 5 - Incidents and road closures (planned)
+### Module 5 - Incident management and road closures (complete)
 
-Add a simple incident record/log, close and reopen roads, update the network after incidents, and support a basic undo operation. Prefer arrays and the existing stack. Keep the workflow understandable; do not add complex incident prediction.
+Added `Graph::setRoadStatus()` to change the open/closed state of both copies of an undirected road. Added `IncidentManager.h` with a fixed-size incident log, road closure and reopening records, and undo using the existing custom stack. Added menu options 20-23. A road's open/closed state remains part of the normal map save file. Incident descriptions and undo history are currently session-only and are cleared when the road network topology changes or a new map is loaded.
 
 ### Module 6 - Final menu and integration (planned)
 
-Combine the completed features into a clean final menu, validate user input, handle invalid IDs and unavailable routes, and make sure save/load works with the final project.
+Review the complete application menu, improve input validation and user flow, check invalid IDs and unavailable routes, and verify that all modules work together. Do not duplicate existing features or introduce unnecessary abstractions.
 
 ### Module 7 - Testing and submission preparation (planned)
 
-Test normal and invalid inputs, disconnected networks, closed roads, save/load, routing, and traffic analysis. Prepare the final report, demonstration steps, and viva explanations.
+Run complete normal and edge-case tests, prepare the project report, document demonstration steps, and prepare simple viva explanations for the data structures and algorithms actually used.
 
 ## Difficulty and algorithm guidance
 
-A program cannot perform useful searching, traversal, sorting, or routing without algorithms in the broad sense. However, the project does not need many advanced algorithms.
-
-Keep these ideas at the center:
+A program cannot perform useful searching, traversal, sorting, or routing without algorithms in the broad sense. The goal is to use algorithms appropriate to the course and explain them clearly.
 
 - Basic linked-list traversal and insertion/deletion.
 - Array-based queue and stack operations.
 - Simple selection sort for congestion ranking.
-- BFS/DFS as standard graph traversal examples.
-- Dijkstra is the one more substantial algorithm, retained for weighted route finding.
+- BFS/DFS as graph traversal examples.
+- Dijkstra for weighted route finding; explain it from scratch because it may not have been covered in the student's course yet.
+- Incident undo uses the stack's LIFO behavior; no new graph algorithm is needed for Module 5.
 
-Do not reintroduce bridge detection / Tarjan low-link logic unless the project owner explicitly requests it and is ready to study it. Avoid AVL trees, advanced shortest-path variants, prediction systems, and unnecessary abstractions.
+Do not reintroduce bridge detection / Tarjan low-link logic unless explicitly requested. Avoid Kruskal, AVL trees, advanced shortest-path variants, prediction systems, and unnecessary abstractions unless a future requirement genuinely needs them.
 
 ## Coding rules for future contributors
 
@@ -128,6 +134,6 @@ Do not reintroduce bridge detection / Tarjan low-link logic unless the project o
 - Keep functions focused and avoid unnecessary classes or templates.
 - Follow the existing naming and indentation style.
 - Do not add decorative or unnecessary comments. Prefer clear names; add a short comment only when a non-obvious operation genuinely needs it.
-- Do not add extra Markdown files. Update this `AGENTS.md` when architecture, module status, build instructions, or menu options change.
+- Do not add extra Markdown files. Update this `AGENTS.md` whenever architecture, module status, build instructions, or menu options change.
 - Do not claim a feature is tested unless it has actually been compiled and exercised.
 - Before finishing a module, compile with the command above and test the changed feature plus at least one invalid or edge case.

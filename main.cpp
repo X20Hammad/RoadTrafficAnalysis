@@ -10,6 +10,7 @@
 #include "SampleCity.h"
 #include "Routing.h"
 #include "Analysis.h"
+#include "IncidentManager.h"
 #include <ctime>
 using namespace std;
 
@@ -82,6 +83,7 @@ void testDataStructures() {
 int main() {
     srand(time(0));
     Graph g;
+    IncidentManager incidents;
     int choice;
     do {
         cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM =====" << endl;
@@ -104,8 +106,12 @@ int main() {
         cout << "17. Find most-connected intersection" << endl;
         cout << "18. Show connected components" << endl;
         cout << "19. Show network statistics" << endl;
+        cout << "20. Report incident and close road" << endl;
+        cout << "21. Reopen road" << endl;
+        cout << "22. Undo last incident" << endl;
+        cout << "23. View incident log" << endl;
         cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 19);
+        choice = readInt("Enter choice: ", 0, 23);
 
         if (choice == 1) {
             string name;
@@ -113,6 +119,7 @@ int main() {
             getline(cin, name);
             int id = g.addIntersection(name);
             if (id != -1) {
+                incidents.clearHistory();
                 cout << "Added with ID " << id << endl;
             }
         }
@@ -126,6 +133,7 @@ int main() {
                 double d = readDouble("Enter distance in km: ");
                 int t = readInt("Enter traffic level (1-5): ", 1, 5);
                 if (g.addRoad(a, b, d, t)) {
+                    incidents.clearHistory();
                     cout << "Road added." << endl;
                 }
             }
@@ -133,6 +141,7 @@ int main() {
         else if (choice == 3) {
             int id = readInt("Enter intersection ID to remove: ", 0, MAX_NODES - 1);
             if (g.removeIntersection(id)) {
+                incidents.clearHistory();
                 cout << "Intersection removed." << endl;
             }
         }
@@ -140,6 +149,7 @@ int main() {
             int a = readInt("Enter first intersection ID: ", 0, MAX_NODES - 1);
             int b = readInt("Enter second intersection ID: ", 0, MAX_NODES - 1);
             if (g.removeRoad(a, b)) {
+                incidents.clearHistory();
                 cout << "Road removed." << endl;
             }
         }
@@ -152,6 +162,7 @@ int main() {
             }
             else {
                 loadSampleCity(g);
+                incidents.clearHistory();
                 cout << "Sample city loaded." << endl;
             }
         }
@@ -192,6 +203,7 @@ int main() {
             cout << "Enter file name to load: ";
             getline(cin, filename);
             if (FileManager::load(g, filename)) {
+                incidents.clearHistory();
                 cout << "Map loaded." << endl;
             }
         }
@@ -253,6 +265,30 @@ int main() {
         }
         else if (choice == 19) {
             showNetworkStatistics(g);
+        }
+        else if (choice == 20 || choice == 21) {
+            int a = readInt("Enter first intersection ID: ", 0, MAX_NODES - 1);
+            int b = readInt("Enter second intersection ID: ", 0, MAX_NODES - 1);
+            string description;
+            if (choice == 20) {
+                cout << "Describe the incident: ";
+            }
+            else {
+                cout << "Reason for reopening (optional): ";
+            }
+            getline(cin, description);
+            if (choice == 20 && description == "") {
+                cout << "Incident description cannot be empty." << endl;
+            }
+            else {
+                incidents.changeRoadStatus(g, a, b, choice == 21, description);
+            }
+        }
+        else if (choice == 22) {
+            incidents.undoLast(g);
+        }
+        else if (choice == 23) {
+            incidents.showLog(g);
         }
     } while (choice != 0);
 
