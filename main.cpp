@@ -9,6 +9,7 @@
 #include "FileManager.h"
 #include "SampleCity.h"
 #include "Routing.h"
+#include "Analysis.h"
 #include <ctime>
 using namespace std;
 
@@ -83,7 +84,7 @@ int main() {
     Graph g;
     int choice;
     do {
-        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM (Modules 1-2 test) =====" << endl;
+        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM (Modules 1-4) =====" << endl;
         cout << "1. Add intersection" << endl;
         cout << "2. Add road" << endl;
         cout << "3. Remove intersection" << endl;
@@ -99,8 +100,13 @@ int main() {
         cout << "13. Dijkstra: fastest traffic-aware route" << endl;
         cout << "14. BFS: route with fewest roads" << endl;
         cout << "15. DFS: show all reachable intersections" << endl;
+        cout << "16. Top-K congested roads" << endl;
+        cout << "17. Find busiest intersection" << endl;
+        cout << "18. Show connected components" << endl;
+        cout << "19. Detect bridge roads / bottlenecks" << endl;
+        cout << "20. Show network statistics" << endl;
         cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 15);
+        choice = readInt("Enter choice: ", 0, 20);
 
         if (choice == 1) {
             string name;
@@ -230,6 +236,27 @@ int main() {
                     }
                 }
             }
+        }
+        else if (choice == 16) {
+            if (g.getRoadCount() == 0) {
+                cout << "Add roads or load the sample city first." << endl;
+            }
+            else {
+                int k = readInt("How many top congested roads? ", 1, MAX_NODES * (MAX_NODES - 1) / 2);
+                showTopCongestedRoads(g, k);
+            }
+        }
+        else if (choice == 17) {
+            showBusiestIntersection(g);
+        }
+        else if (choice == 18) {
+            showConnectedComponents(g);
+        }
+        else if (choice == 19) {
+            showBridgeRoads(g);
+        }
+        else if (choice == 20) {
+            showNetworkStatistics(g);
         }
     } while (choice != 0);
 
