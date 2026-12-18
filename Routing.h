@@ -23,7 +23,6 @@ struct RouteResult {
     }
 };
 
-// Reconstructs a route by following parent IDs from destination to source.
 void buildRoute(Graph &graph, int source, int destination, int parent[], RouteResult &result) {
     int reversePath[MAX_NODES];
     int count = 0;
@@ -66,7 +65,6 @@ void buildRoute(Graph &graph, int source, int destination, int parent[], RouteRe
     }
 }
 
-// Dijkstra: minimum total traffic-adjusted road cost using the custom min-heap.
 bool dijkstraRoute(Graph &graph, int source, int destination, RouteResult &result) {
     result = RouteResult();
     if (!graph.isValid(source) || !graph.isValid(destination)) {
@@ -91,7 +89,6 @@ bool dijkstraRoute(Graph &graph, int source, int destination, RouteResult &resul
         double currentCost;
         heap.pop(current, currentCost);
 
-        // Ignore outdated heap entries and nodes already processed.
         if (visited[current] || currentCost > distance[current]) {
             continue;
         }
@@ -125,7 +122,6 @@ bool dijkstraRoute(Graph &graph, int source, int destination, RouteResult &resul
     return result.found;
 }
 
-// BFS: minimum number of roads (edges), not minimum distance or travel cost.
 bool bfsRoute(Graph &graph, int source, int destination, RouteResult &result) {
     result = RouteResult();
     if (!graph.isValid(source) || !graph.isValid(destination)) {
@@ -171,7 +167,6 @@ bool bfsRoute(Graph &graph, int source, int destination, RouteResult &result) {
     return result.found;
 }
 
-// DFS: returns the traversal order of every intersection reachable from source.
 int dfsReachable(Graph &graph, int source, int reachable[], int capacity) {
     if (!graph.isValid(source) || capacity <= 0) {
         return 0;

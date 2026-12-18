@@ -14,7 +14,6 @@ struct RoadInfo {
     double cost;
 };
 
-// Collects each undirected road once and sorts roads by traffic level.
 void showTopCongestedRoads(Graph &graph, int k) {
     RoadInfo roads[MAX_NODES * MAX_NODES / 2];
     int count = 0;
@@ -43,7 +42,6 @@ void showTopCongestedRoads(Graph &graph, int k) {
         return;
     }
 
-    // Selection sort: highest traffic first; higher road cost breaks ties.
     for (int i = 0; i < count - 1; i++) {
         int best = i;
         for (int j = i + 1; j < count; j++) {
@@ -73,7 +71,7 @@ void showTopCongestedRoads(Graph &graph, int k) {
     }
 }
 
-void showBusiestIntersection(Graph &graph) {
+void showMostConnectedIntersection(Graph &graph) {
     int busiest = -1;
     int highestDegree = -1;
 
@@ -101,7 +99,7 @@ void showBusiestIntersection(Graph &graph) {
         return;
     }
     Intersection* node = graph.getNode(busiest);
-    cout << endl << "Busiest intersection: " << node->name << " [" << busiest << "]"
+    cout << endl << "Most connected intersection: " << node->name << " [" << busiest << "]"
          << " with " << highestDegree << " open connected roads." << endl;
 }
 
@@ -148,72 +146,6 @@ void showConnectedComponents(Graph &graph) {
     }
 
     cout << "Total connected components: " << components << endl;
-}
-
-void bridgeDFS(Graph &graph, int current, int parent, int discovery[], int low[], int &timer, int bridges[][2], int &bridgeCount) {
-    discovery[current] = low[current] = ++timer;
-    Intersection* node = graph.getNode(current);
-    if (node == NULL) {
-        return;
-    }
-
-    Road* road = node->roads.getHead();
-    while (road != NULL) {
-        int next = road->to;
-        if (road->open && graph.isValid(next)) {
-            if (discovery[next] == 0) {
-                bridgeDFS(graph, next, current, discovery, low, timer, bridges, bridgeCount);
-                if (low[next] < low[current]) {
-                    low[current] = low[next];
-                }
-                if (low[next] > discovery[current]) {
-                    if (bridgeCount < MAX_NODES * MAX_NODES / 2) {
-                        bridges[bridgeCount][0] = current;
-                        bridges[bridgeCount][1] = next;
-                        bridgeCount++;
-                    }
-                }
-            }
-            else if (next != parent && discovery[next] < low[current]) {
-                low[current] = discovery[next];
-            }
-        }
-        road = road->next;
-    }
-}
-
-void showBridgeRoads(Graph &graph) {
-    int discovery[MAX_NODES];
-    int low[MAX_NODES];
-    int bridges[MAX_NODES * MAX_NODES / 2][2];
-    int bridgeCount = 0;
-    int timer = 0;
-
-    for (int i = 0; i < MAX_NODES; i++) {
-        discovery[i] = 0;
-        low[i] = 0;
-    }
-
-    for (int i = 0; i < graph.getNodeCount(); i++) {
-        if (graph.isValid(i) && discovery[i] == 0) {
-            bridgeDFS(graph, i, -1, discovery, low, timer, bridges, bridgeCount);
-        }
-    }
-
-    cout << endl << "Critical bridge roads:" << endl;
-    if (bridgeCount == 0) {
-        cout << "No bridge roads found. The connected network has no single-road bottleneck." << endl;
-        return;
-    }
-    for (int i = 0; i < bridgeCount; i++) {
-        Intersection* a = graph.getNode(bridges[i][0]);
-        Intersection* b = graph.getNode(bridges[i][1]);
-        if (a != NULL && b != NULL) {
-            cout << a->name << " [" << bridges[i][0] << "] <-> "
-                 << b->name << " [" << bridges[i][1] << "]" << endl;
-        }
-    }
-    cout << "Total bridge roads: " << bridgeCount << endl;
 }
 
 void showNetworkStatistics(Graph &graph) {

@@ -84,7 +84,7 @@ int main() {
     Graph g;
     int choice;
     do {
-        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM (Modules 1-4) =====" << endl;
+        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM =====" << endl;
         cout << "1. Add intersection" << endl;
         cout << "2. Add road" << endl;
         cout << "3. Remove intersection" << endl;
@@ -101,12 +101,11 @@ int main() {
         cout << "14. BFS: route with fewest roads" << endl;
         cout << "15. DFS: show all reachable intersections" << endl;
         cout << "16. Top-K congested roads" << endl;
-        cout << "17. Find busiest intersection" << endl;
+        cout << "17. Find most-connected intersection" << endl;
         cout << "18. Show connected components" << endl;
-        cout << "19. Detect bridge roads / bottlenecks" << endl;
-        cout << "20. Show network statistics" << endl;
+        cout << "19. Show network statistics" << endl;
         cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 20);
+        choice = readInt("Enter choice: ", 0, 19);
 
         if (choice == 1) {
             string name;
@@ -247,15 +246,12 @@ int main() {
             }
         }
         else if (choice == 17) {
-            showBusiestIntersection(g);
+            showMostConnectedIntersection(g);
         }
         else if (choice == 18) {
             showConnectedComponents(g);
         }
         else if (choice == 19) {
-            showBridgeRoads(g);
-        }
-        else if (choice == 20) {
             showNetworkStatistics(g);
         }
     } while (choice != 0);
