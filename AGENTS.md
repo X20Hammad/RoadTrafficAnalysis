@@ -77,6 +77,7 @@ All source files are kept in the project root. Keep `AGENTS.md` as the only Mark
 | 21 | Reopen a road |
 | 22 | Undo the latest incident action |
 | 23 | View incident log |
+| 24 | Find intersection by exact name and display its connected roads |
 | 0 | Exit |
 
 ## Module roadmap and status
@@ -105,9 +106,9 @@ Removed unnecessary comments and duplicate Markdown documentation, simplified th
 
 Added `Graph::setRoadStatus()` to change the open/closed state of both copies of an undirected road. Added `IncidentManager.h` with a fixed-size incident log, road closure and reopening records, and undo using the existing custom stack. Added menu options 20-23. A road's open/closed state remains part of the normal map save file. Incident descriptions and undo history are currently session-only and are cleared when the road network topology changes or a new map is loaded.
 
-### Module 6 - Final menu and integration (planned)
+### Module 6 - Final menu and integration (complete)
 
-Review the complete application menu, improve input validation and user flow, check invalid IDs and unavailable routes, and verify that all modules work together. Do not duplicate existing features or introduce unnecessary abstractions.
+Organized the console menu into clear groups for road network management, traffic and files, routing, analysis, incident management, and utilities. Added option 24 to find an intersection by its exact name and display its connected roads, status, traffic level, and distance. Improved positive-number input validation so non-finite values such as infinity are rejected. Kept the existing modules and data structures integrated without adding advanced algorithms or STL containers.
 
 ### Module 7 - Testing and submission preparation (planned)
 
@@ -125,6 +126,13 @@ A program cannot perform useful searching, traversal, sorting, or routing withou
 - Incident undo uses the stack's LIFO behavior; no new graph algorithm is needed for Module 5.
 
 Do not reintroduce bridge detection / Tarjan low-link logic unless explicitly requested. Avoid Kruskal, AVL trees, advanced shortest-path variants, prediction systems, and unnecessary abstractions unless a future requirement genuinely needs them.
+
+## Module 6 integration notes
+
+- Menu options are grouped by purpose; option numbers remain stable for existing features.
+- Option 24 uses the existing linear `Graph::findByName()` search and then traverses that intersection's adjacency list.
+- `readDouble()` accepts only positive finite values.
+- The project remains a console application and uses the existing custom data structures.
 
 ## Coding rules for future contributors
 

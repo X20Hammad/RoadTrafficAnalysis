@@ -2,6 +2,7 @@
 #include <string>
 #include <limits>
 #include <cstdlib>
+#include <cmath>
 #include "Graph.h"
 #include "Queue.h"
 #include "Stack.h"
@@ -35,7 +36,7 @@ double readDouble(string message) {
     double value;
     while (true) {
         cout << message;
-        if (cin >> value && value > 0) {
+        if (cin >> value && value > 0 && isfinite(value)) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             return value;
         }
@@ -45,6 +46,70 @@ double readDouble(string message) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "Invalid input. Enter a number greater than 0." << endl;
+    }
+}
+
+void displayMenu() {
+    cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM =====" << endl;
+    cout << "--- Road Network ---" << endl;
+    cout << "1. Add intersection" << endl;
+    cout << "2. Add road" << endl;
+    cout << "3. Remove intersection" << endl;
+    cout << "4. Remove road" << endl;
+    cout << "5. Display map" << endl;
+    cout << "6. Load sample city" << endl;
+    cout << "24. Find intersection by name" << endl;
+    cout << "--- Traffic and Files ---" << endl;
+    cout << "8. Update road traffic level" << endl;
+    cout << "9. Randomize traffic" << endl;
+    cout << "10. Set time of day mode" << endl;
+    cout << "11. Save map to file" << endl;
+    cout << "12. Load map from file" << endl;
+    cout << "--- Routing ---" << endl;
+    cout << "13. Dijkstra: lowest traffic-adjusted route" << endl;
+    cout << "14. BFS: route with fewest roads" << endl;
+    cout << "15. DFS: show reachable intersections" << endl;
+    cout << "--- Traffic Analysis ---" << endl;
+    cout << "16. Top-K congested roads" << endl;
+    cout << "17. Find most-connected intersection" << endl;
+    cout << "18. Show connected components" << endl;
+    cout << "19. Show network statistics" << endl;
+    cout << "--- Incident Management ---" << endl;
+    cout << "20. Report incident and close road" << endl;
+    cout << "21. Reopen road" << endl;
+    cout << "22. Undo last incident action" << endl;
+    cout << "23. View incident log" << endl;
+    cout << "--- Utilities ---" << endl;
+    cout << "7. Test queue, stack and heap" << endl;
+    cout << "0. Exit" << endl;
+}
+
+void findIntersection(Graph &graph) {
+    string name;
+    cout << "Enter exact intersection name: ";
+    getline(cin, name);
+    int id = graph.findByName(name);
+    if (id == -1) {
+        cout << "Intersection not found." << endl;
+        return;
+    }
+
+    Intersection* node = graph.getNode(id);
+    cout << "Found: " << node->name << " [ID " << id << "]" << endl;
+    cout << "Connected roads:" << endl;
+    Road* road = node->roads.getHead();
+    if (road == NULL) {
+        cout << "  No roads connected." << endl;
+    }
+    while (road != NULL) {
+        Intersection* destination = graph.getNode(road->to);
+        if (destination != NULL) {
+            cout << "  " << destination->name << " [ID " << road->to << "]"
+                 << " | " << (road->open ? "OPEN" : "CLOSED")
+                 << " | Traffic " << road->traffic << "/5"
+                 << " | " << road->distance << " km" << endl;
+        }
+        road = road->next;
     }
 }
 
@@ -86,32 +151,8 @@ int main() {
     IncidentManager incidents;
     int choice;
     do {
-        cout << endl << "===== ROAD TRAFFIC ANALYSIS SYSTEM =====" << endl;
-        cout << "1. Add intersection" << endl;
-        cout << "2. Add road" << endl;
-        cout << "3. Remove intersection" << endl;
-        cout << "4. Remove road" << endl;
-        cout << "5. Display map" << endl;
-        cout << "6. Load sample city" << endl;
-        cout << "7. Test queue, stack and heap" << endl;
-        cout << "8. Update road traffic level" << endl;
-        cout << "9. Randomize traffic" << endl;
-        cout << "10. Set time of day mode" << endl;
-        cout << "11. Save map to file" << endl;
-        cout << "12. Load map from file" << endl;
-        cout << "13. Dijkstra: fastest traffic-aware route" << endl;
-        cout << "14. BFS: route with fewest roads" << endl;
-        cout << "15. DFS: show all reachable intersections" << endl;
-        cout << "16. Top-K congested roads" << endl;
-        cout << "17. Find most-connected intersection" << endl;
-        cout << "18. Show connected components" << endl;
-        cout << "19. Show network statistics" << endl;
-        cout << "20. Report incident and close road" << endl;
-        cout << "21. Reopen road" << endl;
-        cout << "22. Undo last incident" << endl;
-        cout << "23. View incident log" << endl;
-        cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 23);
+        displayMenu();
+        choice = readInt("Enter choice: ", 0, 24);
 
         if (choice == 1) {
             string name;
@@ -289,6 +330,9 @@ int main() {
         }
         else if (choice == 23) {
             incidents.showLog(g);
+        }
+        else if (choice == 24) {
+            findIntersection(g);
         }
     } while (choice != 0);
 
