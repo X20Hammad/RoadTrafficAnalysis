@@ -4,7 +4,6 @@
 #include <iostream>
 #include "Graph.h"
 #include "Queue.h"
-using namespace std;
 
 struct RoadInfo {
     int from;
@@ -15,6 +14,10 @@ struct RoadInfo {
 };
 
 void showTopCongestedRoads(Graph &graph, int k) {
+    if (k <= 0) {
+        std::cout << "Please request at least one road." << std::endl;
+        return;
+    }
     RoadInfo roads[MAX_NODES * MAX_NODES / 2];
     int count = 0;
 
@@ -38,7 +41,7 @@ void showTopCongestedRoads(Graph &graph, int k) {
     }
 
     if (count == 0) {
-        cout << "No open roads available for congestion analysis." << endl;
+        std::cout << "No open roads available for congestion analysis." << std::endl;
         return;
     }
 
@@ -60,14 +63,14 @@ void showTopCongestedRoads(Graph &graph, int k) {
     if (k > count) {
         k = count;
     }
-    cout << endl << "Top " << k << " congested open roads (traffic level first):" << endl;
+    std::cout << std::endl << "Top " << k << " congested open roads (traffic level first):" << std::endl;
     for (int i = 0; i < k; i++) {
         Intersection* a = graph.getNode(roads[i].from);
         Intersection* b = graph.getNode(roads[i].to);
-        cout << i + 1 << ". " << a->name << " <-> " << b->name
+        std::cout << i + 1 << ". " << a->name << " <-> " << b->name
              << " | Traffic: " << roads[i].traffic << "/5"
              << " | Distance: " << roads[i].distance << " km"
-             << " | Cost: " << roads[i].cost << endl;
+             << " | Cost: " << roads[i].cost << std::endl;
     }
 }
 
@@ -95,12 +98,12 @@ void showMostConnectedIntersection(Graph &graph) {
     }
 
     if (busiest == -1) {
-        cout << "No intersections available." << endl;
+        std::cout << "No intersections available." << std::endl;
         return;
     }
     Intersection* node = graph.getNode(busiest);
-    cout << endl << "Most connected intersection: " << node->name << " [" << busiest << "]"
-         << " with " << highestDegree << " open connected roads." << endl;
+    std::cout << std::endl << "Most connected intersection: " << node->name << " [" << busiest << "]"
+         << " with " << highestDegree << " open connected roads." << std::endl;
 }
 
 void showConnectedComponents(Graph &graph) {
@@ -118,7 +121,7 @@ void showConnectedComponents(Graph &graph) {
         Queue queue;
         queue.enqueue(i);
         visited[i] = true;
-        cout << "Component " << components << ": ";
+        std::cout << "Component " << components << ": ";
 
         bool first = true;
         while (!queue.isEmpty()) {
@@ -128,9 +131,9 @@ void showConnectedComponents(Graph &graph) {
                 continue;
             }
             if (!first) {
-                cout << ", ";
+                std::cout << ", ";
             }
-            cout << node->name << " [" << current << "]";
+            std::cout << node->name << " [" << current << "]";
             first = false;
 
             Road* road = node->roads.getHead();
@@ -142,10 +145,10 @@ void showConnectedComponents(Graph &graph) {
                 road = road->next;
             }
         }
-        cout << endl;
+        std::cout << std::endl;
     }
 
-    cout << "Total connected components: " << components << endl;
+    std::cout << "Total connected components: " << components << std::endl;
 }
 
 void showNetworkStatistics(Graph &graph) {
@@ -174,20 +177,20 @@ void showNetworkStatistics(Graph &graph) {
         }
     }
 
-    cout << endl << "===== NETWORK STATISTICS =====" << endl;
-    cout << "Active intersections: " << intersections << endl;
-    cout << "Total roads: " << roads << endl;
-    cout << "Open roads: " << roads - closedRoads << endl;
-    cout << "Closed roads: " << closedRoads << endl;
+    std::cout << std::endl << "===== NETWORK STATISTICS =====" << std::endl;
+    std::cout << "Active intersections: " << intersections << std::endl;
+    std::cout << "Total roads: " << roads << std::endl;
+    std::cout << "Open roads: " << roads - closedRoads << std::endl;
+    std::cout << "Closed roads: " << closedRoads << std::endl;
     if (roads > 0) {
-        cout << "Average road distance: " << totalDistance / roads << " km" << endl;
-        cout << "Average traffic level: " << totalTraffic / roads << "/5" << endl;
+        std::cout << "Average road distance: " << totalDistance / roads << " km" << std::endl;
+        std::cout << "Average traffic level: " << totalTraffic / roads << "/5" << std::endl;
     }
     else {
-        cout << "Average road distance: N/A" << endl;
-        cout << "Average traffic level: N/A" << endl;
+        std::cout << "Average road distance: N/A" << std::endl;
+        std::cout << "Average traffic level: N/A" << std::endl;
     }
-    cout << "Time mode: " << graph.getModeName() << endl;
+    std::cout << "Time mode: " << graph.getModeName() << std::endl;
 }
 
 #endif

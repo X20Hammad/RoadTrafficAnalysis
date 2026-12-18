@@ -5,7 +5,6 @@
 #include <string>
 #include "Graph.h"
 #include "Stack.h"
-using namespace std;
 
 const int MAX_INCIDENTS = 200;
 
@@ -15,7 +14,7 @@ struct Incident {
     bool previousOpen;
     bool newOpen;
     bool undone;
-    string description;
+    std::string description;
 };
 
 class IncidentManager {
@@ -36,24 +35,24 @@ public:
         }
     }
 
-    bool changeRoadStatus(Graph &graph, int from, int to, bool open, string description) {
+    bool changeRoadStatus(Graph &graph, int from, int to, bool open, std::string description) {
         if (!graph.isValid(from) || !graph.isValid(to)) {
-            cout << "One or both intersections do not exist." << endl;
+            std::cout << "One or both intersections do not exist." << std::endl;
             return false;
         }
 
         Intersection* first = graph.getNode(from);
         Road* road = first->roads.findRoad(to);
         if (road == NULL) {
-            cout << "No road exists between these intersections." << endl;
+            std::cout << "No road exists between these intersections." << std::endl;
             return false;
         }
         if (road->open == open) {
-            cout << (open ? "This road is already open." : "This road is already closed.") << endl;
+            std::cout << (open ? "This road is already open." : "This road is already closed.") << std::endl;
             return false;
         }
         if (this->count == MAX_INCIDENTS) {
-            cout << "Incident history is full. Clear or restart the program." << endl;
+            std::cout << "Incident history is full. Clear or restart the program." << std::endl;
             return false;
         }
 
@@ -73,52 +72,52 @@ public:
         this->undoStack.push(this->count);
         this->count++;
 
-        cout << "Incident recorded. Road is now " << (open ? "OPEN" : "CLOSED") << "." << endl;
+        std::cout << "Incident recorded. Road is now " << (open ? "OPEN" : "CLOSED") << "." << std::endl;
         return true;
     }
 
     bool undoLast(Graph &graph) {
         if (this->undoStack.isEmpty()) {
-            cout << "There is no incident to undo." << endl;
+            std::cout << "There is no incident to undo." << std::endl;
             return false;
         }
 
         int index = this->undoStack.peek();
         Incident* item = &this->records[index];
         if (!graph.setRoadStatus(item->from, item->to, item->previousOpen)) {
-            cout << "Undo unavailable: the road may have been removed." << endl;
+            std::cout << "Undo unavailable: the road may have been removed." << std::endl;
             return false;
         }
 
         this->undoStack.pop();
         item->undone = true;
-        cout << "Last incident undone. Road is now "
-             << (item->previousOpen ? "OPEN" : "CLOSED") << "." << endl;
+        std::cout << "Last incident undone. Road is now "
+             << (item->previousOpen ? "OPEN" : "CLOSED") << "." << std::endl;
         return true;
     }
 
     void showLog(Graph &graph) {
         if (this->count == 0) {
-            cout << "No incidents have been recorded." << endl;
+            std::cout << "No incidents have been recorded." << std::endl;
             return;
         }
 
-        cout << endl << "===== INCIDENT LOG =====" << endl;
+        std::cout << std::endl << "===== INCIDENT LOG =====" << std::endl;
         for (int i = 0; i < this->count; i++) {
             Incident* item = &this->records[i];
             Intersection* from = graph.getNode(item->from);
             Intersection* to = graph.getNode(item->to);
 
-            cout << i + 1 << ". ";
+            std::cout << i + 1 << ". ";
             if (from != NULL && to != NULL) {
-                cout << from->name << " <-> " << to->name;
+                std::cout << from->name << " <-> " << to->name;
             }
             else {
-                cout << "Intersection " << item->from << " <-> " << item->to;
+                std::cout << "Intersection " << item->from << " <-> " << item->to;
             }
-            cout << " | " << (item->newOpen ? "ROAD REOPENED" : "ROAD CLOSED")
+            std::cout << " | " << (item->newOpen ? "ROAD REOPENED" : "ROAD CLOSED")
                  << " | " << item->description
-                 << " | " << (item->undone ? "UNDONE" : "APPLIED") << endl;
+                 << " | " << (item->undone ? "UNDONE" : "APPLIED") << std::endl;
         }
     }
 };

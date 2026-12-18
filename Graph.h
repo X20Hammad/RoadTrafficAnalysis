@@ -4,8 +4,9 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <cmath>
+#include <limits>
 #include "Intersection.h"
-using namespace std;
 
 const int MAX_NODES = 100;
 
@@ -16,6 +17,9 @@ private:
     int timeMode;
 
 public:
+    Graph(const Graph&) = delete;
+    Graph& operator=(const Graph&) = delete;
+
     Graph() {
         this->nodeCount = 0;
         this->timeMode = 2;
@@ -35,6 +39,20 @@ public:
         }
         this->nodeCount = 0;
         this->timeMode = 2;
+    }
+
+    void swap(Graph &other) {
+        for (int i = 0; i < MAX_NODES; i++) {
+            Intersection* temp = this->nodes[i];
+            this->nodes[i] = other.nodes[i];
+            other.nodes[i] = temp;
+        }
+        int tempCount = this->nodeCount;
+        this->nodeCount = other.nodeCount;
+        other.nodeCount = tempCount;
+        int tempMode = this->timeMode;
+        this->timeMode = other.timeMode;
+        other.timeMode = tempMode;
     }
 
     int getNodeCount() {
@@ -69,7 +87,7 @@ public:
         return total;
     }
 
-    int findByName(string name) {
+    int findByName(std::string name) {
         for (int i = 0; i < this->nodeCount; i++) {
             if (this->nodes[i]->active && this->nodes[i]->name == name) {
                 return i;
@@ -78,17 +96,17 @@ public:
         return -1;
     }
 
-    int addIntersection(string name) {
+    int addIntersection(std::string name) {
         if (name == "") {
-            cout << "Name cannot be empty." << endl;
+            std::cout << "Name cannot be empty." << std::endl;
             return -1;
         }
         if (this->nodeCount == MAX_NODES) {
-            cout << "Map is full. Maximum intersections reached." << endl;
+            std::cout << "Map is full. Maximum intersections reached." << std::endl;
             return -1;
         }
         if (this->findByName(name) != -1) {
-            cout << "An intersection with this name already exists." << endl;
+            std::cout << "An intersection with this name already exists." << std::endl;
             return -1;
         }
         int id = this->nodeCount;
@@ -97,7 +115,7 @@ public:
         return id;
     }
 
-    bool loadNode(string name, bool active) {
+    bool loadNode(std::string name, bool active) {
         if (this->nodeCount == MAX_NODES) {
             return false;
         }
@@ -113,7 +131,7 @@ public:
 
     bool removeIntersection(int id) {
         if (!this->isValid(id)) {
-            cout << "Invalid intersection ID." << endl;
+            std::cout << "Invalid intersection ID." << std::endl;
             return false;
         }
         for (int i = 0; i < this->nodeCount; i++) {
@@ -128,23 +146,24 @@ public:
 
     bool addRoad(int a, int b, double distance, int traffic) {
         if (!this->isValid(a) || !this->isValid(b)) {
-            cout << "One or both intersections do not exist." << endl;
+            std::cout << "One or both intersections do not exist." << std::endl;
             return false;
         }
         if (a == b) {
-            cout << "A road cannot connect an intersection to itself." << endl;
+            std::cout << "A road cannot connect an intersection to itself." << std::endl;
             return false;
         }
-        if (distance <= 0) {
-            cout << "Distance must be greater than 0." << endl;
+        double maxDistance = std::numeric_limits<double>::max() / (3.25 * MAX_NODES);
+        if (!std::isfinite(distance) || distance <= 0 || distance > maxDistance) {
+            std::cout << "Distance must be positive, finite, and within the supported range." << std::endl;
             return false;
         }
         if (traffic < 1 || traffic > 5) {
-            cout << "Traffic level must be between 1 and 5." << endl;
+            std::cout << "Traffic level must be between 1 and 5." << std::endl;
             return false;
         }
         if (this->nodes[a]->roads.findRoad(b) != NULL) {
-            cout << "A road between these intersections already exists." << endl;
+            std::cout << "A road between these intersections already exists." << std::endl;
             return false;
         }
         this->nodes[a]->roads.addRoad(b, distance, traffic);
@@ -156,7 +175,8 @@ public:
         if (!this->isValid(a) || !this->isValid(b) || a == b) {
             return false;
         }
-        if (distance <= 0 || traffic < 1 || traffic > 5) {
+        double maxDistance = std::numeric_limits<double>::max() / (3.25 * MAX_NODES);
+        if (!std::isfinite(distance) || distance <= 0 || distance > maxDistance || traffic < 1 || traffic > 5) {
             return false;
         }
         if (this->nodes[a]->roads.findRoad(b) != NULL) {
@@ -171,11 +191,11 @@ public:
 
     bool removeRoad(int a, int b) {
         if (!this->isValid(a) || !this->isValid(b)) {
-            cout << "One or both intersections do not exist." << endl;
+            std::cout << "One or both intersections do not exist." << std::endl;
             return false;
         }
         if (this->nodes[a]->roads.findRoad(b) == NULL) {
-            cout << "No road exists between these intersections." << endl;
+            std::cout << "No road exists between these intersections." << std::endl;
             return false;
         }
         this->nodes[a]->roads.removeRoad(b);
@@ -185,13 +205,13 @@ public:
 
     bool setRoadStatus(int a, int b, bool open) {
         if (!this->isValid(a) || !this->isValid(b)) {
-            cout << "One or both intersections do not exist." << endl;
+            std::cout << "One or both intersections do not exist." << std::endl;
             return false;
         }
         Road* r1 = this->nodes[a]->roads.findRoad(b);
         Road* r2 = this->nodes[b]->roads.findRoad(a);
         if (r1 == NULL || r2 == NULL) {
-            cout << "No road exists between these intersections." << endl;
+            std::cout << "No road exists between these intersections." << std::endl;
             return false;
         }
         r1->open = open;
@@ -201,17 +221,17 @@ public:
 
     bool setTraffic(int a, int b, int level) {
         if (!this->isValid(a) || !this->isValid(b)) {
-            cout << "One or both intersections do not exist." << endl;
+            std::cout << "One or both intersections do not exist." << std::endl;
             return false;
         }
         if (level < 1 || level > 5) {
-            cout << "Traffic level must be between 1 and 5." << endl;
+            std::cout << "Traffic level must be between 1 and 5." << std::endl;
             return false;
         }
         Road* r1 = this->nodes[a]->roads.findRoad(b);
         Road* r2 = this->nodes[b]->roads.findRoad(a);
         if (r1 == NULL || r2 == NULL) {
-            cout << "No road exists between these intersections." << endl;
+            std::cout << "No road exists between these intersections." << std::endl;
             return false;
         }
         r1->traffic = level;
@@ -248,7 +268,7 @@ public:
         return this->timeMode;
     }
 
-    string getModeName() {
+    std::string getModeName() {
         if (this->timeMode == 1) {
             return "Night";
         }
@@ -293,28 +313,28 @@ public:
 
     void display() {
         if (this->getActiveCount() == 0) {
-            cout << "The map is empty." << endl;
+            std::cout << "The map is empty." << std::endl;
             return;
         }
-        cout << "Intersections: " << this->getActiveCount() << "  Roads: " << this->getRoadCount() << "  Mode: " << this->getModeName() << endl;
+        std::cout << "Intersections: " << this->getActiveCount() << "  Roads: " << this->getRoadCount() << "  Mode: " << this->getModeName() << std::endl;
         for (int i = 0; i < this->nodeCount; i++) {
             if (!this->nodes[i]->active) {
                 continue;
             }
-            cout << "[" << i << "] " << this->nodes[i]->name << " :";
+            std::cout << "[" << i << "] " << this->nodes[i]->name << " :";
             Road* current = this->nodes[i]->roads.getHead();
             if (current == NULL) {
-                cout << " no roads";
+                std::cout << " no roads";
             }
             while (current != NULL) {
-                cout << " -> " << this->nodes[current->to]->name << "(" << current->distance << "km, traffic " << current->traffic << ", cost " << this->getRoadWeight(current);
+                std::cout << " -> " << this->nodes[current->to]->name << "(" << current->distance << "km, traffic " << current->traffic << ", cost " << this->getRoadWeight(current);
                 if (!current->open) {
-                    cout << ", CLOSED";
+                    std::cout << ", CLOSED";
                 }
-                cout << ")";
+                std::cout << ")";
                 current = current->next;
             }
-            cout << endl;
+            std::cout << std::endl;
         }
     }
 };

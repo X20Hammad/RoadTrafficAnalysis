@@ -3,18 +3,17 @@
 
 #include <string>
 #include "RoadList.h"
-using namespace std;
 
 class Intersection {
 public:
     int id;
-    string name;
+    std::string name;
     bool active;
     RoadList roads;
 
-    Intersection(int id, string name) {
-        this->id = id;
-        this->name = name;
+    Intersection(int nodeId, std::string nodeName) {
+        this->id = nodeId;
+        this->name = nodeName;
         this->active = true;
     }
 };

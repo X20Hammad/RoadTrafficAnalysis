@@ -22,6 +22,9 @@ private:
     }
 
 public:
+    Queue(const Queue&) = delete;
+    Queue& operator=(const Queue&) = delete;
+
     Queue() {
         this->capacity = 50;
         this->data = new int[this->capacity];

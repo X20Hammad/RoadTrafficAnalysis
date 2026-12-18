@@ -24,11 +24,11 @@ Load the sample city with menu option 6.
 - `Road.h`: one road record; stores destination ID, distance, traffic level, open/closed status, and next pointer.
 - `RoadList.h`: custom singly linked list of roads.
 - `Intersection.h`: one intersection and its adjacency list.
-- `Graph.h`: graph operations, intersection and road management, traffic updates, time modes, road status changes, and map display.
+- `Graph.h`: graph operations, intersection and road management, traffic updates, time modes, road status changes, map display, and graph swapping for safe file loads.
 - `Queue.h`: custom array-based circular queue, used by BFS and connected-components analysis.
 - `Stack.h`: custom array-based stack, used by DFS and incident undo history.
 - `MinHeap.h`: custom min-heap, used by Dijkstra.
-- `FileManager.h`: saves and loads maps in a text file, including whether each road is open or closed.
+- `FileManager.h`: saves and loads maps in a text file, including road status; validates a temporary graph before replacing the current map.
 - `SampleCity.h`: creates a sample Islamabad/Rawalpindi road network.
 - `Routing.h`: Dijkstra, BFS, DFS, route reconstruction, and route display.
 - `Analysis.h`: congestion ranking, most-connected intersection, connected components, and network statistics.
@@ -110,9 +110,30 @@ Added `Graph::setRoadStatus()` to change the open/closed state of both copies of
 
 Organized the console menu into clear groups for road network management, traffic and files, routing, analysis, incident management, and utilities. Added option 24 to find an intersection by its exact name and display its connected roads, status, traffic level, and distance. Improved positive-number input validation so non-finite values such as infinity are rejected. Kept the existing modules and data structures integrated without adding advanced algorithms or STL containers.
 
-### Module 7 - Testing and submission preparation (planned)
+### Module 7 - Final audit, testing, and hardening (complete)
 
-Run complete normal and edge-case tests, prepare the project report, document demonstration steps, and prepare simple viva explanations for the data structures and algorithms actually used.
+Performed a senior-style code review and hardened the existing application without adding new features or changing the intended course level.
+
+- Disabled unsafe copying for classes that own dynamic memory (`Graph`, `RoadList`, `Queue`, `Stack`, `MinHeap`, and `Road`). `Intersection` is consequently non-copyable through its `RoadList` member.
+- Added `Graph::swap()` and changed map loading to parse once into a temporary graph, then swap only after complete validation. A failed load leaves the current graph unchanged.
+- Tightened map validation: road counts cannot exceed the graph's maximum possible edges, road status must be exactly 0 or 1, and unexpected trailing data is rejected.
+- Map saves now use `max_digits10` precision so double distances survive a save/load round trip without avoidable precision loss. Write failures are checked after closing the file.
+- Graph road insertion rejects NaN, infinity, and distances large enough to overflow a maximum-length traffic-adjusted route.
+- Console numeric input is line-based and rejects trailing junk such as `3abc` or `4.5km`.
+- Removed `using namespace std` from headers to avoid leaking namespace names into files that include them.
+- Loading the sample city after all intersections have been removed now clears inactive ID history first, preventing the sample loader from trying to create roads using stale IDs.
+- Corrected the Dijkstra menu/result wording: it finds the lowest traffic-adjusted project cost, not a real-world fastest travel time.
+- Top-K analysis now rejects non-positive requests when called directly.
+
+Testing performed:
+
+- Built with `g++ -std=c++11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow main.cpp -o traffic` with no warnings.
+- Built and ran the application and a separate audit test harness with AddressSanitizer and UndefinedBehaviorSanitizer.
+- Exercised queue wraparound/growth, stack growth, heap ordering/growth, graph capacity, duplicate/self roads, invalid and non-finite distances, intersection deletion, Dijkstra/BFS/DFS, closed-road routing, incident undo, valid map round trips, malformed map rejection, precision preservation, and failed-load preservation of the existing graph.
+- Exercised the menu flow across network editing, traffic updates, time modes, routing, analysis, incidents, save/load, data-structure demonstration, and exit.
+- Verified that removing all active intersections and then loading the sample city produces 12 intersections and 16 roads.
+
+No report or viva material was added in this module.
 
 ## Difficulty and algorithm guidance
 

@@ -4,7 +4,7 @@
 #include "Graph.h"
 
 void loadSampleCity(Graph &g) {
-    string names[12] = {"Faisal Chowk", "Blue Area", "Zero Point", "Kashmir Highway", "Saddar", "Faizabad", "Aabpara", "Islamabad Expressway", "Rawal Chowk", "Peshawar Mor", "Chak Shahzad", "Golra Mor"};
+    std::string names[12] = {"Faisal Chowk", "Blue Area", "Zero Point", "Kashmir Highway", "Saddar", "Faizabad", "Aabpara", "Islamabad Expressway", "Rawal Chowk", "Peshawar Mor", "Chak Shahzad", "Golra Mor"};
     for (int i = 0; i < 12; i++) {
         g.addIntersection(names[i]);
     }

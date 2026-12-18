@@ -3,6 +3,9 @@
 
 class Road {
 public:
+    Road(const Road&) = delete;
+    Road& operator=(const Road&) = delete;
+
     int to;
     double distance;
     int traffic;
@@ -17,15 +20,15 @@ public:
         this->next = NULL;
     }
 
-    Road(int to, double distance, int traffic) {
-        this->to = to;
-        this->distance = distance;
-        this->traffic = traffic;
+    Road(int destination, double roadDistance, int trafficLevel) {
+        this->to = destination;
+        this->distance = roadDistance;
+        this->traffic = trafficLevel;
         this->open = true;
         this->next = NULL;
     }
 
-    double getWeight(double modeFactor) {
+    double getWeight(double modeFactor) const {
         return this->distance * (1 + 0.25 * this->traffic * modeFactor);
     }
 };

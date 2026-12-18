@@ -10,6 +10,9 @@ private:
     int count;
 
 public:
+    RoadList(const RoadList&) = delete;
+    RoadList& operator=(const RoadList&) = delete;
+
     RoadList() {
         this->head = NULL;
         this->count = 0;

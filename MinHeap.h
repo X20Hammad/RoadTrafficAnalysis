@@ -64,6 +64,9 @@ private:
     }
 
 public:
+    MinHeap(const MinHeap&) = delete;
+    MinHeap& operator=(const MinHeap&) = delete;
+
     MinHeap() {
         this->capacity = 50;
         this->nodes = new int[this->capacity];

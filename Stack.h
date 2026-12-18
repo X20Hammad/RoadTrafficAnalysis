@@ -18,6 +18,9 @@ private:
     }
 
 public:
+    Stack(const Stack&) = delete;
+    Stack& operator=(const Stack&) = delete;
+
     Stack() {
         this->capacity = 50;
         this->data = new int[this->capacity];

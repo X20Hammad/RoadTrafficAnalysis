@@ -6,7 +6,6 @@
 #include "Queue.h"
 #include "Stack.h"
 #include "MinHeap.h"
-using namespace std;
 
 struct RouteResult {
     bool found;
@@ -206,26 +205,26 @@ int dfsReachable(Graph &graph, int source, int reachable[], int capacity) {
     return count;
 }
 
-void displayRoute(Graph &graph, RouteResult &result, string algorithmName) {
+void displayRoute(Graph &graph, RouteResult &result, std::string algorithmName) {
     if (!result.found) {
-        cout << "No route exists between these intersections using open roads." << endl;
+        std::cout << "No route exists between these intersections using open roads." << std::endl;
         return;
     }
-    cout << endl << algorithmName << " route: ";
+    std::cout << std::endl << algorithmName << " route: ";
     for (int i = 0; i < result.pathCount; i++) {
         Intersection* node = graph.getNode(result.path[i]);
         if (node != NULL) {
-            cout << node->name << " [" << result.path[i] << "]";
+            std::cout << node->name << " [" << result.path[i] << "]";
             if (i < result.pathCount - 1) {
-                cout << " -> ";
+                std::cout << " -> ";
             }
         }
     }
-    cout << endl;
-    cout << "Roads used: " << result.pathCount - 1 << endl;
-    cout << "Total distance: " << result.totalDistance << " km" << endl;
-    cout << "Traffic-adjusted route cost: " << result.totalCost << endl;
-    cout << "Current time mode: " << graph.getModeName() << endl;
+    std::cout << std::endl;
+    std::cout << "Roads used: " << result.pathCount - 1 << std::endl;
+    std::cout << "Total distance: " << result.totalDistance << " km" << std::endl;
+    std::cout << "Traffic-adjusted route cost: " << result.totalCost << std::endl;
+    std::cout << "Current time mode: " << graph.getModeName() << std::endl;
 }
 
 #endif

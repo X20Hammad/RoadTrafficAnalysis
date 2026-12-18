@@ -3,6 +3,7 @@
 #include <limits>
 #include <cstdlib>
 #include <cmath>
+#include <sstream>
 #include "Graph.h"
 #include "Queue.h"
 #include "Stack.h"
@@ -16,36 +17,36 @@
 using namespace std;
 
 int readInt(string message, int low, int high) {
-    int value;
+    string line;
     while (true) {
         cout << message;
-        if (cin >> value && value >= low && value <= high) {
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return value;
-        }
-        if (cin.eof()) {
+        if (!getline(cin, line)) {
             exit(0);
         }
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input. Enter a number from " << low << " to " << high << "." << endl;
+        stringstream input(line);
+        int value;
+        char extra;
+        if ((input >> value) && !(input >> extra) && value >= low && value <= high) {
+            return value;
+        }
+        cout << "Invalid input. Enter one whole number from " << low << " to " << high << "." << endl;
     }
 }
 
 double readDouble(string message) {
-    double value;
+    string line;
     while (true) {
         cout << message;
-        if (cin >> value && value > 0 && isfinite(value)) {
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return value;
-        }
-        if (cin.eof()) {
+        if (!getline(cin, line)) {
             exit(0);
         }
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input. Enter a number greater than 0." << endl;
+        stringstream input(line);
+        double value;
+        char extra;
+        if ((input >> value) && !(input >> extra) && value > 0 && isfinite(value)) {
+            return value;
+        }
+        cout << "Invalid input. Enter one finite number greater than 0." << endl;
     }
 }
 
@@ -146,7 +147,7 @@ void testDataStructures() {
 }
 
 int main() {
-    srand(time(0));
+    srand(static_cast<unsigned int>(time(0)));
     Graph g;
     IncidentManager incidents;
     int choice;
@@ -198,10 +199,11 @@ int main() {
             g.display();
         }
         else if (choice == 6) {
-            if (g.getNodeCount() > 0) {
-                cout << "Map already has data. Restart the program to load the sample city." << endl;
+            if (g.getActiveCount() > 0) {
+                cout << "Cannot load the sample city while active intersections exist." << endl;
             }
             else {
+                g.clear();
                 loadSampleCity(g);
                 incidents.clearHistory();
                 cout << "Sample city loaded." << endl;
@@ -256,7 +258,7 @@ int main() {
             if (choice == 13) {
                 found = dijkstraRoute(g, source, destination, result);
                 if (found) {
-                    displayRoute(g, result, "Dijkstra (fastest traffic-aware)");
+                    displayRoute(g, result, "Dijkstra (lowest traffic-adjusted cost)");
                 }
                 else {
                     cout << "Invalid intersection or no available route." << endl;
