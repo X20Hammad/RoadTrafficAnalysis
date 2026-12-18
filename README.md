@@ -18,7 +18,7 @@ All code is header-only, so only main.cpp needs to be compiled. Keep all files i
 |--------|-------------|--------|
 | 1 | Core graph, linked list, queue, stack, min-heap | Done |
 | 2 | Traffic updates, time-of-day modes, random traffic, file save/load | Done |
-| 3 | Routing: Dijkstra, BFS, DFS | Pending |
+| 3 | Routing: Dijkstra, BFS, DFS | Done |
 | 4 | Traffic analysis: congestion ranking, bottlenecks, components | Pending |
 | 5 | Road closures, incident log, undo | Pending |
 | 6 | Final menu and integration | Pending |
@@ -37,6 +37,7 @@ All code is header-only, so only main.cpp needs to be compiled. Keep all files i
 | Graph.h | The map: add/remove intersections and roads, traffic updates, time modes, display |
 | FileManager.h | Save and load the map to a text file |
 | SampleCity.h | Preloaded sample city (12 intersections, 16 roads) |
+| Routing.h | Dijkstra, BFS, DFS, route reconstruction and display |
 | main.cpp | Test menu (will be replaced by the full menu in Module 6) |
 
 ## How the graph works
@@ -59,7 +60,7 @@ Traffic level is 1 (light) to 5 (heavy). The mode factor depends on the time of 
 | 3 Morning Rush | 1.5 |
 | 4 Evening Rush | 1.8 |
 
-Routing algorithms must get road cost from `Graph::getRoadWeight(Road*)` so that the current mode is applied, and must skip roads where `open` is false.
+Routing algorithms get road cost from `Graph::getRoadWeight(Road*)` so that the current mode is applied, and skip roads where `open` is false. Dijkstra minimizes this cost; BFS minimizes the number of roads.
 
 ## Save file format
 
@@ -94,11 +95,13 @@ Loading checks the whole file first. If the file is missing or corrupted, the cu
 | Remove intersection | O(V + E) |
 | Heap push / pop | O(log n) |
 | Queue / stack operations | O(1) |
+| Dijkstra (binary min-heap) | O((V + E) log(V + E)) with duplicate heap entries |
+| BFS / DFS | O(V + E) |
 | Randomize traffic | O(V + E) |
 
 ## Test menu (current main.cpp)
 
-1 add intersection, 2 add road, 3 remove intersection, 4 remove road, 5 display map, 6 load sample city, 7 test queue/stack/heap, 8 update traffic, 9 randomize traffic, 10 set time mode, 11 save map, 12 load map.
+1 add intersection, 2 add road, 3 remove intersection, 4 remove road, 5 display map, 6 load sample city, 7 test queue/stack/heap, 8 update traffic, 9 randomize traffic, 10 set time mode, 11 save map, 12 load map, 13 Dijkstra, 14 BFS, 15 DFS.
 
 ## Team
 

@@ -8,6 +8,7 @@
 #include "MinHeap.h"
 #include "FileManager.h"
 #include "SampleCity.h"
+#include "Routing.h"
 #include <ctime>
 using namespace std;
 
@@ -95,8 +96,11 @@ int main() {
         cout << "10. Set time of day mode" << endl;
         cout << "11. Save map to file" << endl;
         cout << "12. Load map from file" << endl;
+        cout << "13. Dijkstra: fastest traffic-aware route" << endl;
+        cout << "14. BFS: route with fewest roads" << endl;
+        cout << "15. DFS: show all reachable intersections" << endl;
         cout << "0. Exit" << endl;
-        choice = readInt("Enter choice: ", 0, 12);
+        choice = readInt("Enter choice: ", 0, 15);
 
         if (choice == 1) {
             string name;
@@ -184,6 +188,47 @@ int main() {
             getline(cin, filename);
             if (FileManager::load(g, filename)) {
                 cout << "Map loaded." << endl;
+            }
+        }
+        else if (choice == 13 || choice == 14) {
+            int source = readInt("Enter source intersection ID: ", 0, MAX_NODES - 1);
+            int destination = readInt("Enter destination intersection ID: ", 0, MAX_NODES - 1);
+            RouteResult result;
+            bool found;
+            if (choice == 13) {
+                found = dijkstraRoute(g, source, destination, result);
+                if (found) {
+                    displayRoute(g, result, "Dijkstra (fastest traffic-aware)");
+                }
+                else {
+                    cout << "Invalid intersection or no available route." << endl;
+                }
+            }
+            else {
+                found = bfsRoute(g, source, destination, result);
+                if (found) {
+                    displayRoute(g, result, "BFS (fewest roads)");
+                }
+                else {
+                    cout << "Invalid intersection or no available route." << endl;
+                }
+            }
+        }
+        else if (choice == 15) {
+            int source = readInt("Enter starting intersection ID: ", 0, MAX_NODES - 1);
+            int reachable[MAX_NODES];
+            int count = dfsReachable(g, source, reachable, MAX_NODES);
+            if (count == 0) {
+                cout << "Invalid starting intersection." << endl;
+            }
+            else {
+                cout << "DFS reachable intersections (" << count << "):" << endl;
+                for (int i = 0; i < count; i++) {
+                    Intersection* node = g.getNode(reachable[i]);
+                    if (node != NULL) {
+                        cout << node->name << " [" << reachable[i] << "]" << endl;
+                    }
+                }
             }
         }
     } while (choice != 0);
